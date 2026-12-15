@@ -1,0 +1,45 @@
+name: Release
+
+# Push a tag like v0.3.0 to build the zip and publish a release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches manifest.json
+        run: |
+          version=$(jq -r .version manifest.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in manifest.json"
+            exit 1
+          fi
+
+      - name: Build the zip
+        run: |
+          mkdir -p dist/sse-trace
+          cp -r manifest.json ./*.html ./*.js panel.css features README.md dist/sse-trace/
+          cd dist && zip -r "sse-trace-$GITHUB_REF_NAME.zip" sse-trace
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          ## Install
+
+          1. Download the `sse-trace` zip below and unpack it somewhere it can stay. Chrome loads the extension from that folder.
+          2. Open `chrome://extensions` and turn on **Developer mode**.
+          3. Click **Load unpacked** and choose the `sse-trace` folder.
+          4. Reload the page you want to look at and open DevTools. The panel is called **SSE Trace**.
+
+          To update, replace the contents of the folder and click the reload icon on the extension.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" "dist/sse-trace-$GITHUB_REF_NAME.zip" --verify-tag --title "SSE Trace $GITHUB_REF_NAME" --notes-file notes.md --generate-notes

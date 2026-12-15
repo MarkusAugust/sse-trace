@@ -9,15 +9,16 @@ This is an independent project. It is not made or endorsed by the Datastar team,
 
 ## Install
 
-There is nothing to build and there are no dependencies.
-
-1. Clone or download this repository.
+1. Download the zip from the [latest release](https://github.com/MarkusAugust/sse-trace/releases/latest) and unpack it
+   somewhere it can stay. Chrome loads the extension from that folder.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `sse-trace` folder.
 4. Reload the page you want to look at and open DevTools. The panel is called **SSE Trace**.
 
-Works in Chrome, Edge, Brave and other Chromium browsers (Chrome 111 or newer). After pulling a new version, click the
-reload icon on the extension and reload the page.
+To update, replace the contents of the folder, click the reload icon on the extension and reload the page.
+
+Works in Chrome, Edge, Brave and other Chromium browsers (Chrome 111 or newer). There are no dependencies and no build
+step, so you can also clone the repository and load that folder directly.
 
 ## Views
 
@@ -82,3 +83,8 @@ Sections collapse when you click their heading, and the choice is remembered. Li
 - Sizes are uncompressed. Response bodies over 200,000 characters are truncated. CRLF line endings are normalised, so
   sizes are slightly low for CRLF streams.
 - It relies on how Datastar 1.0.5 behaves. A later Datastar version can change details such as the retry rules.
+
+## Releasing
+
+Set `version` in `manifest.json`, commit, and push a matching tag, e.g. `v0.3.1`. The release workflow builds the zip and
+publishes the release.
