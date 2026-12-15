@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag like v0.3.0 to build the zip and publish a release.
+# Runs when a tag like v0.3.0 is created, either by publishing a release on GitHub or by pushing the tag.
+# Builds the zip and attaches it to the release.
 on:
   push:
     tags: ['v*']
@@ -28,7 +29,7 @@ jobs:
           cp -r manifest.json ./*.html ./*.js panel.css features README.md dist/sse-trace/
           cd dist && zip -r "sse-trace-$GITHUB_REF_NAME.zip" sse-trace
 
-      - name: Create the release
+      - name: Publish the zip
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -42,4 +43,10 @@ jobs:
 
           To update, replace the contents of the folder and click the reload icon on the extension.
           NOTES
-          gh release create "$GITHUB_REF_NAME" "dist/sse-trace-$GITHUB_REF_NAME.zip" --verify-tag --title "SSE Trace $GITHUB_REF_NAME" --notes-file notes.md --generate-notes
+          zip="dist/sse-trace-$GITHUB_REF_NAME.zip"
+          if body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body); then
+            gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
+            if [ -z "$body" ]; then gh release edit "$GITHUB_REF_NAME" --notes-file notes.md; fi
+          else
+            gh release create "$GITHUB_REF_NAME" "$zip" --verify-tag --title "SSE Trace $GITHUB_REF_NAME" --notes-file notes.md
+          fi
