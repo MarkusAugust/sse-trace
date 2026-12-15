@@ -90,3 +90,11 @@ Sections collapse when you click their heading, and the choice is remembered. Li
 2. Publish a release on GitHub with a new, matching tag, e.g. `v0.3.1`.
 
 The release workflow then builds the zip and attaches it to the release. Pushing the tag yourself works too.
+
+## Contributing
+
+Issues are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
+
+## Licence
+
+[MIT](LICENSE) © August Søberg-Klyver
