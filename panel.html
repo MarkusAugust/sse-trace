@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="panel.css" />
+    <link rel="stylesheet" href="features/inspect.css" />
+    <link rel="stylesheet" href="features/warnings.css" />
+    <link rel="stylesheet" href="features/sizes.css" />
+    <link rel="stylesheet" href="features/record.css" />
+    <link rel="stylesheet" href="features/signal-diff.css" />
+    <link rel="stylesheet" href="features/live-signals.css" />
+    <link rel="stylesheet" href="features/timeline.css" />
+    <link rel="stylesheet" href="features/lifecycle.css" />
+    <link rel="stylesheet" href="features/cut.css" />
+    <link rel="stylesheet" href="features/resend.css" />
+  </head>
+  <body>
+    <header class="toolbar" id="toolbar">
+      <div id="views" class="views" hidden></div>
+      <button id="clear" class="btn" title="Clear the log">Clear</button>
+      <span id="toolbarExtra" class="toolbar-extra"></span>
+      <span class="sep"></span>
+      <label class="check"><input type="checkbox" id="preserve" /> Preserve log</label>
+      <label class="check"><input type="checkbox" id="onlyDs" checked /> Datastar only</label>
+      <label class="check"><input type="checkbox" id="follow" checked /> Follow latest</label>
+      <input id="filter" class="search" type="search" placeholder="Filter by URL, event or content" />
+      <span id="stats" class="stats"></span>
+    </header>
+    <main id="main">
+      <nav id="streams" aria-label="Requests"></nav>
+      <div id="split" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+      <section id="detail" aria-label="Details"></section>
+    </main>
+    <section id="viewHost" class="view-host" hidden></section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="panel.js"></script>
+    <script src="features/inspect.js"></script>
+    <script src="features/warnings.js"></script>
+    <script src="features/sizes.js"></script>
+    <script src="features/record.js"></script>
+    <script src="features/signal-diff.js"></script>
+    <script src="features/live-signals.js"></script>
+    <script src="features/timeline.js"></script>
+    <script src="features/lifecycle.js"></script>
+    <script src="features/cut.js"></script>
+    <script src="features/resend.js"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+/* Feature: cut – "Cut the connection" */
+.cut-actions { display: inline-flex; gap: var(--s1); flex-wrap: wrap; }
+.cut-btn { display: inline-flex; align-items: center; gap: var(--s1); white-space: nowrap; }
+.cut-icon { font-size: 9px; line-height: 1; }
+.cut-abort .cut-icon { color: var(--error); }
+.cut-fail .cut-icon { color: var(--warn); font-size: 11px; }
+.cut-btn:hover:not(:disabled) { border-color: var(--c, var(--border-strong)); }
+.cut-abort { --c: var(--error); }
+.cut-fail { --c: var(--warn); }
+.cut-btn:disabled { opacity: .55; cursor: default; }
+.cut-btn.busy { opacity: .8; }
+.cut-btn:focus-visible { outline: 2px solid var(--sel-edge); outline-offset: 1px; }

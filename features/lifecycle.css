@@ -1,0 +1,53 @@
+/* Feature: lifecycle – Datastar's own phases and chains of retries */
+
+/* Badges in the list */
+.lc-badges { display: inline-flex; gap: var(--s1); flex: none; }
+.lc-badge {
+  font: 600 10px/14px var(--mono); padding: 0 5px; border-radius: 3px; white-space: nowrap;
+  color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+.lc-badge.err { color: var(--error); background: color-mix(in srgb, var(--error) 14%, transparent); }
+
+/* Step between attempts in the detail header */
+.lc-nav { display: inline-flex; align-items: center; gap: var(--s1); }
+.lc-nav .lc-step { padding: 0 6px; font-weight: 600; }
+.lc-nav-label { font: 600 11px/18px var(--mono); color: var(--warn); white-space: nowrap; }
+
+/* The "Datastar" row in Response */
+.lc-row { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.lc-phases, .lc-chain { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.lc-arrow { color: var(--muted); font-size: 10px; }
+.lc-chip {
+  --c: var(--muted);
+  display: inline-flex; align-items: baseline; gap: var(--s1); white-space: nowrap;
+  font: 11px/16px var(--mono); padding: 0 6px; border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+}
+.lc-chip b { font-weight: 600; color: var(--c); }
+.lc-chip.info { --c: var(--fg-soft); }
+.lc-chip.warn { --c: var(--warn); }
+.lc-chip.error { --c: var(--error); }
+.lc-dt { color: var(--muted); font-size: 10.5px; }
+.lc-guess { color: var(--muted); }
+.lc-patches { color: var(--muted); font-size: 11px; margin-left: var(--s1); }
+
+.lc-chain-label { color: var(--muted); margin-right: var(--s1); }
+.lc-try {
+  --c: var(--muted);
+  font: 600 11px/16px var(--mono); padding: 0 6px; border-radius: 3px; cursor: pointer;
+  color: var(--c); background: var(--bg); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+}
+.lc-try:hover { background: var(--bg-hover); }
+.lc-try.ok { --c: var(--ok); }
+.lc-try.error { --c: var(--error); }
+.lc-try.live { --c: var(--live); }
+.lc-try.current { background: color-mix(in srgb, var(--c) 14%, var(--bg)); box-shadow: 0 0 0 1px var(--c); cursor: default; }
+.lc-try:focus-visible { outline: 2px solid var(--sel-edge); outline-offset: 1px; }
+.lc-wait { color: var(--warn); font-style: italic; margin-left: var(--s1); }
+.lc-fail {
+  color: var(--error); font-weight: 600; padding: 2px var(--s2); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--error) 10%, transparent); border-left: 3px solid var(--error);
+}
+.lc-trigger { color: var(--muted); font-size: 11px; }
+.lc-trigger code { font: 11px var(--mono); color: var(--fg-soft); }

@@ -1,0 +1,112 @@
+/* Feature 9: "Resend" and "Edit and send" */
+
+/* The Request heading gets more buttons; let them wrap instead of causing horizontal scrolling. */
+.card-head:has(.rs-split) { flex-wrap: wrap; row-gap: var(--s1); }
+.card-head:has(.rs-split) > .card-actions { flex-wrap: wrap; margin-left: auto; }
+
+/* Split button: [↻ Resend][▾] */
+.rs-split { display: inline-flex; }
+.rs-split .rs-main { border-radius: var(--radius) 0 0 var(--radius); font-weight: 600; color: var(--sel-edge); }
+.rs-split .rs-caret { border-radius: 0 var(--radius) var(--radius) 0; border-left: 0; padding: 0 5px; }
+.rs-split .btn:disabled { opacity: .55; cursor: progress; }
+.rs-split .btn:focus-visible, .rs-edit-btn:focus-visible, .rs-close:focus-visible { outline: 2px solid var(--sel-edge); outline-offset: 1px; position: relative; }
+
+/* Menu (lives in body) */
+.rs-menu {
+  position: fixed; z-index: 60; min-width: 230px; max-width: min(330px, calc(100vw - 8px)); padding: var(--s1) 0;
+  background: var(--bg); border: 1px solid var(--border-strong); border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+}
+:root.dark .rs-menu { box-shadow: 0 4px 18px rgba(0, 0, 0, .55); }
+.rs-menu-item {
+  display: flex; flex-direction: column; align-items: flex-start; width: 100%; gap: 0;
+  padding: var(--s1) var(--s3); background: none; border: 0; text-align: left; cursor: pointer; color: var(--fg);
+  font: inherit; line-height: 1.35;
+}
+.rs-menu-item:hover:not(:disabled), .rs-menu-item:focus-visible { background: var(--bg-sel); outline: none; }
+.rs-menu-item:disabled { opacity: .5; cursor: default; }
+.rs-menu-label { font-weight: 600; }
+.rs-menu-hint { font-size: 11px; color: var(--muted); }
+.rs-menu-sep { height: 1px; margin: var(--s1) 0; background: var(--border); }
+
+/* Badges */
+.rs-badge {
+  flex: none; display: inline-block; white-space: nowrap;
+  font-size: 10.5px; line-height: 16px; padding: 0 6px; border-radius: 8px;
+  color: var(--other); background: color-mix(in srgb, var(--other) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--other) 35%, transparent);
+}
+.detail-actions .rs-badge { align-self: center; }
+
+/* The edit card */
+.rs-edit { border-color: color-mix(in srgb, var(--sel-edge) 55%, var(--border)); }
+.rs-edit > .card-head { cursor: default; background: color-mix(in srgb, var(--sel-edge) 9%, var(--bg-sunken)); }
+.rs-edit > .card-head:hover { background: color-mix(in srgb, var(--sel-edge) 9%, var(--bg-sunken)); }
+.rs-edit > .card-head h3 { color: var(--fg); }
+.rs-close { min-width: 22px; }
+
+.rs-form .kv { align-items: start; }
+.rs-form .kv > .k { padding-top: 3px; }
+.rs-urlrow { display: flex; gap: var(--s2); min-width: 0; }
+.rs-input {
+  background: var(--bg); color: var(--fg); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  font: 11.5px/1.5 var(--mono); padding: 2px var(--s2); min-width: 0;
+}
+.rs-input:focus { outline: 2px solid var(--sel-edge); outline-offset: -1px; border-color: var(--sel-edge); }
+.rs-input[aria-invalid="true"] { border-color: var(--error); }
+.rs-input[aria-invalid="true"]:focus { outline-color: var(--error); }
+.rs-method { flex: none; font-weight: 600; height: 24px; padding: 0 var(--s1); cursor: pointer; }
+.rs-url { flex: 1; height: 24px; }
+.rs-hint { margin-top: 3px; font-size: 11px; color: var(--muted); }
+.rs-hint code { font: 11px var(--mono); background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 3px; padding: 0 3px; }
+.rs-err-text { color: var(--error); font-weight: 600; }
+.rs-warn-text { color: var(--warn); }
+
+.rs-textwrap { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.rs-texttools { display: flex; gap: var(--s2); justify-content: flex-end; }
+.rs-text {
+  display: block; width: 100%; resize: vertical; min-height: 54px; max-height: 50vh;
+  padding: var(--s2) var(--s3); background: var(--bg-sunken); white-space: pre; overflow: auto; tab-size: 2;
+}
+.rs-msg { font-size: 11px; color: var(--muted); min-height: 16px; }
+.rs-msg.ok { color: var(--ok); }
+.rs-msg.error { color: var(--error); }
+.rs-msg-line { overflow-wrap: anywhere; }
+.rs-snippet {
+  margin: 2px 0 0; padding: 2px var(--s2); font: 11px/1.45 var(--mono); color: var(--fg-soft);
+  background: color-mix(in srgb, var(--error) 8%, var(--bg-sunken)); border: 1px solid color-mix(in srgb, var(--error) 35%, var(--border));
+  border-radius: var(--radius); white-space: pre; overflow: hidden; text-overflow: clip;
+}
+.rs-link {
+  background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-weight: 600;
+  color: var(--sel-edge); text-decoration: underline; text-underline-offset: 2px;
+}
+.rs-link:focus-visible { outline: 2px solid var(--sel-edge); outline-offset: 1px; }
+
+.rs-modes { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+.rs-radio { display: inline-flex; align-items: baseline; gap: var(--s1); cursor: pointer; }
+.rs-radio input { margin: 0; position: relative; top: 2px; }
+.rs-radio span { display: inline-flex; flex-wrap: wrap; gap: 0 var(--s1); align-items: baseline; }
+.rs-radio b { font-weight: 600; }
+.rs-radio small { color: var(--muted); font-size: 11px; }
+.rs-radio.disabled { opacity: .5; cursor: default; }
+
+.rs-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2);
+  padding: var(--s2) var(--s3) var(--s1); border-top: 1px solid var(--border);
+}
+.rs-actions .rs-hint { margin: 0 0 0 auto; }
+.rs-send {
+  background: var(--sel-edge); border-color: var(--sel-edge); color: var(--bg); font-weight: 600; min-width: 72px;
+}
+.rs-send:hover:not(:disabled) { background: color-mix(in srgb, var(--sel-edge) 85%, var(--fg)); }
+.rs-send:disabled { opacity: .45; cursor: not-allowed; }
+.rs-actions .btn:focus-visible, .rs-texttools .btn:focus-visible { outline: 2px solid var(--sel-edge); outline-offset: 1px; }
+
+/* Narrow detail pane (DevTools docked to the side): labels above the fields */
+.rs-form { container-type: inline-size; }
+@container (max-width: 520px) {
+  .rs-form .kv { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .rs-form .kv > .k { padding-top: 0; }
+  .rs-form .kv > .k small { display: inline; margin: 0 0 0 var(--s1); }
+}

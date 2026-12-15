@@ -1,0 +1,48 @@
+/* Feature 5: record, pause and limit */
+.rec-tools { display: inline-flex; align-items: center; gap: var(--s1); }
+.rec-tools .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s1); min-width: 26px; height: 24px; padding: 0 6px; }
+.rec-tools .btn:focus-visible, .rec-limit:focus-visible, .rec-link:focus-visible { outline: 2px solid var(--sel-edge); outline-offset: 1px; }
+
+/* Record button: filled red dot = recording, hollow grey ring = off */
+.rec-icon { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); background: transparent; }
+.rec-btn.on .rec-icon { border-color: var(--error); background: var(--error); box-shadow: 0 0 0 2px color-mix(in srgb, var(--error) 22%, transparent); }
+.rec-btn:not(.on) { border-color: color-mix(in srgb, var(--warn) 70%, var(--border-strong)); }
+
+/* Pause button: two bars, or a triangle (resume) when paused */
+.rec-pause-icon { position: relative; width: 9px; height: 10px; }
+.rec-pause-icon::before, .rec-pause-icon::after {
+  content: ''; position: absolute; top: 0; width: 3px; height: 10px; background: var(--fg-soft); border-radius: 1px;
+}
+.rec-pause-icon::before { left: 0; }
+.rec-pause-icon::after { right: 0; }
+.rec-pause.on .rec-pause-icon::before {
+  left: 1px; width: 0; height: 0; background: none; border-radius: 0;
+  border-left: 8px solid var(--warn); border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+.rec-pause.on .rec-pause-icon::after { display: none; }
+.rec-pause.on { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--bg)); }
+.rec-pause-label { font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600; color: var(--warn); }
+.rec-pause-label:empty { display: none; }
+
+.rec-limit {
+  height: 24px; background: var(--bg); color: var(--fg); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 0 var(--s1); font: inherit; font-size: 11.5px; cursor: pointer;
+}
+
+/* Narrow status strip right below the toolbar */
+.rec-stripe {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s4);
+  padding: 3px var(--s3); font-size: 11.5px; line-height: 18px; color: var(--fg);
+  background: color-mix(in srgb, var(--warn) 12%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border));
+}
+.rec-stripe[hidden] { display: none; }
+.rec-seg { display: inline-flex; align-items: center; gap: var(--s1); min-width: 0; flex-wrap: wrap; }
+.rec-seg b { font-weight: 600; }
+.rec-seg-icon { color: var(--warn); font-size: 9px; letter-spacing: -1px; }
+.rec-dot-off { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--muted); }
+.rec-count { color: var(--fg-soft); font-variant-numeric: tabular-nums; }
+.rec-link {
+  background: none; border: 0; padding: 0 2px; margin-left: var(--s1); cursor: pointer;
+  color: var(--sel-edge); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px;
+}
+.rec-link:hover { text-decoration-thickness: 2px; }

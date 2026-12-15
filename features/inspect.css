@@ -1,0 +1,26 @@
+/* Feature: inspect. Target chip in the event line and buttons in an opened event. */
+.insp-chip {
+  display: inline-flex; align-items: center; gap: var(--s1); flex: 0 1 auto; min-width: 0; max-width: 40%;
+  font: 10.5px/16px var(--mono); color: var(--elements); padding: 0 6px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--elements) 35%, transparent);
+  background: color-mix(in srgb, var(--elements) 8%, transparent);
+  cursor: pointer; white-space: nowrap;
+}
+.insp-chip:hover { background: color-mix(in srgb, var(--elements) 18%, transparent); }
+.insp-chip .insp-ring { flex: none; }
+.insp-chip .insp-label { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.insp-chip .insp-more { flex: none; color: var(--muted); }
+.insp-chip.remove .insp-label { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--elements) 60%, transparent); }
+/* The target did not exist in the page when the event arrived. */
+.insp-chip.missing {
+  color: var(--error); border-style: dashed;
+  border-color: color-mix(in srgb, var(--error) 50%, transparent);
+  background: color-mix(in srgb, var(--error) 7%, transparent);
+}
+
+/* Many targets give many buttons: wrap the line instead of scrolling horizontally. */
+.ev-actions:has(.insp-btn) { flex-wrap: wrap; }
+.insp-rest {
+  align-self: center; font: 11px/18px var(--mono); color: var(--muted); padding: 0 var(--s1);
+  border-bottom: 1px dotted var(--muted); cursor: help;
+}

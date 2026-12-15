@@ -1,0 +1,24 @@
+/* Feature: sizes. */
+/* The size is at the far right of the event line (after the preview). */
+.event .preview-wrap .sz-ev {
+  order: 10; flex: none; margin-left: auto;
+  font: 10.5px/16px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
+  opacity: .85;
+}
+.event > summary:hover .sz-ev { opacity: 1; }
+
+.sz-up-big {
+  flex: none; font: 600 10.5px/16px var(--mono); color: var(--warn); white-space: nowrap;
+  padding: 0 5px; border-radius: 3px; background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+
+.sz-sent, .sz-recv { font-variant-numeric: tabular-nums; }
+.sz-sent b { font-weight: 600; }
+.sz-sent.big b, .sz-sent.big .sz-over { color: var(--warn); }
+
+/* Narrow event line: the badges must not push the line wider than the panel, and the size is hidden first. */
+.event > summary { container-type: inline-size; }
+.event .preview-wrap { overflow: hidden; }
+@container (max-width: 520px) {
+  .event .preview-wrap .sz-ev { display: none; }
+}
