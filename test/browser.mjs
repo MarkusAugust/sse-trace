@@ -97,7 +97,7 @@ export async function startBrowser(url) {
   ];
   // The sandbox is not available to root or on GitHub's runners.
   if (process.env.CI || process.getuid?.() === 0) args.push('--no-sandbox');
-  const child = spawn(binary, [...args, url], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const child = spawn(binary, [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const exited = new Promise((resolve) => child.once('exit', resolve));
   let cdp;
 
@@ -142,11 +142,14 @@ export async function startBrowser(url) {
       };
     };
 
-    const page = await attach('page', await find('the page', (t) => t.type === 'page' && t.url.startsWith(url)));
+    const page = await attach('page', await find('the page', (t) => t.type === 'page' && t.url === 'about:blank'));
     const devtools = await attach('devtools', await find('DevTools', (t) => t.type === 'page' && t.url.startsWith('devtools://')));
     await until('the SSE Trace tab in DevTools', () => devtools.eval(SELECT_PANEL), 20_000);
     const panel = await attach('panel', await find('the SSE Trace panel', (t) => /^chrome-extension:.*\/panel\.html/.test(t.url)));
     await until('the panel to load', () => panel.eval('!!window.DSPanel'));
+    // Open the page only now. A page that loads before the browser has started the extension does not get its scripts.
+    await page.send('Page.navigate', { url });
+    await until('the extension to start in the page', () => page.eval('window.__sseTraceLoaded === true'));
     return { page, panel, errors, close };
   } catch (err) {
     await close();
