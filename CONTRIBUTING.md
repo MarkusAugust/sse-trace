@@ -1,7 +1,7 @@
 # Contributing to SSE Trace
 
 Issues are always welcome. Pull requests are taken after a conversation, so open an issue first and say what you have in
-mind.
+mind. Contributors sign the [CLA](CLA.md).
 
 ## Reporting a bug
 
@@ -39,18 +39,35 @@ one JavaScript file and one CSS file under `features/`, linked from `panel.html`
 - Claims about Datastar's behaviour are checked against the free, open source client. Datastar Pro is licensed and is
   never read, copied or used as a source.
 
+## Tests
+
+The tests load the extension in a real Chromium browser, open the real DevTools and use the panel against a small
+Datastar page. They need Node 22 and no packages:
+
+```sh
+node --test test/extension.test.mjs
+```
+
+Google Chrome itself no longer loads extensions from the command line, so the tests look for Chromium, Brave or
+[Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/). Point to another one with `BROWSER`:
+
+```sh
+BROWSER="/path/to/chromium" node --test test/extension.test.mjs
+```
+
+A browser window opens while they run. On a Linux machine without a display, put `xvfb-run -a` in front. The first run
+downloads Datastar from its release tag and checks it against a fixed checksum.
+
 ## Before you open a pull request
 
-There is no automated test suite yet, so try your change by hand:
+- Run the tests and have them green. They also run on every pull request.
+- Add a test when you fix a bug or add a feature.
+- Look at the change in both the light and the dark DevTools theme, docked at the bottom and at the side. The tests do
+  not check how it looks.
 
-- in a Chromium browser, against a page that uses Datastar
-- in both the light and the dark DevTools theme
-- with DevTools docked at the bottom and at the side
-- with a long-lived stream, an aborted stream and an error response, if you touched `inject.js`
-
-Describe what you tried in the pull request.
+Your first pull request needs a comment that accepts the CLA. [CLA.md](CLA.md) has the exact line.
 
 ## Licence
 
-SSE Trace is released under the [MIT licence](LICENSE). By contributing you agree that your contribution is released under
-the same licence.
+SSE Trace is released under the [MIT licence](LICENSE). You keep the copyright in what you write, and the
+[CLA](CLA.md) says what you allow the project to do with it.

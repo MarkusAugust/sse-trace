@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SSE Trace",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "DevTools for Datastar SSE streams. See the events, signals and timing of fetch-based streams in their own panel.",
   "minimum_chrome_version": "111",
   "devtools_page": "devtools.html",

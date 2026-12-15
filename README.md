@@ -89,7 +89,7 @@ Sections collapse when you click their heading, and the choice is remembered. Li
 1. Set `version` in `manifest.json` and push to `main`.
 2. Publish a release on GitHub with a new, matching tag, e.g. `v0.3.1`.
 
-The release workflow then builds the zip and attaches it to the release. Pushing the tag yourself works too.
+The release workflow then runs the tests, builds the zip and attaches it to the release. Pushing the tag yourself works too.
 
 ## Contributing
 
