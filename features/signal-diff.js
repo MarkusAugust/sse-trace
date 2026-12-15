@@ -298,9 +298,9 @@
     return change;
   }
 
-  // A snapshot from the page (signals message or DS.pageCall('signals')).
+  // A snapshot from the page (a `signals` message).
   // cause (from the page API): 'watch' (first snapshot), 'sse' (patch from the stream `key`), 'resend' or 'page'.
-  function ingestSnapshot(inst, snapshot, { time = Date.now(), cause = null, key = null, fetched = false } = {}) {
+  function ingestSnapshot(inst, snapshot, { time = Date.now(), cause = null, key = null } = {}) {
     if (!isObj(snapshot)) return null;
     const t = instState(inst);
     const before = t.state;
@@ -313,12 +313,12 @@
     const rows = changedOnly(diffStates(before, after));
     if (!rows.length) return null;
     let origin;
-    if (!wasLive) origin = { kind: 'initial', fetched };
+    if (!wasLive) origin = { kind: 'initial' };
     else if (cause === 'sse' && key) {
       const s = DS.streams.get(key);
       origin = { kind: 'patch', key, idx: null, method: s ? s.method : '', url: s ? s.url : '' };
     } else if (cause === 'resend') origin = { kind: 'resend' };
-    else if (cause === 'watch' || fetched) origin = { kind: 'snapshot' };
+    else if (cause === 'watch') origin = { kind: 'snapshot' };
     else origin = { kind: 'page', cause };
     return pushChange(t, { time, before, after, rows, origin, sourceMode: 'live', fromSnapshot: true, snapKey: cause === 'sse' ? key : null });
   }

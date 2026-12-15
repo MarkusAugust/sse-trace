@@ -140,7 +140,6 @@
       return;
     }
     api.inflight = true;
-    const inst = sig.currentInst;
     try {
       const avail = await DS.pageEval(
         '(() => { const i = window.__sseTrace; return !i ? "missing" : typeof i.watchSignals !== "function" ? "old" : "ok"; })()',
@@ -154,13 +153,8 @@
       if (r && r.ok) {
         setStatus('ok', r.reason ? String(r.reason) : null);
         api.attempt = 0;
-        // status() (outside the contract) tells which page load the snapshot belongs to, if it exists.
-        const res = await DS.pageEval(
-          '(() => { const i = window.__sseTrace; let inst = null; try { inst = i.status ? i.status().inst : null; } catch {} return { inst, snap: i.signals() }; })()',
-        );
-        const snap = res && res.snap;
-        const owner = (res && res.inst) || inst;
-        if (sig.isObj(snap) && (owner === sig.currentInst || (res && res.inst))) sig.ingestSnapshot(owner, snap, { fetched: true });
+        // The first snapshot arrives as a `signals` message, in order with the events. Do not fetch it with pageCall as
+        // well: that answer takes another route, can arrive after newer events and would then set the state back.
         // Datastar is not ready yet: watching is on, but keep asking until we have a snapshot.
         if (!(current() && current().live)) retryLater();
       } else {
