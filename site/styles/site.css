@@ -491,25 +491,18 @@ code {
   color: #effdff;
   font-weight: 600;
 }
+/* The ghost accordion as LO-TEK draws it, padding and hover included, with a rule between the questions. */
 .faq__list .lt-accordion {
-  --lt-accordion-radius: 0;
-  border: 0;
   border-bottom: 1px solid var(--hud-line);
-  background: transparent;
-  color: var(--hud-text);
 }
 .faq__list .lt-accordion + .lt-accordion {
   margin-block-start: 0;
 }
 .faq__list .lt-accordion > summary {
   font-size: 1.08rem;
-  padding-inline: 0;
 }
 .faq__list .lt-accordion[open] > summary {
   color: var(--hud-cyan);
-}
-.faq__list .lt-accordion__content {
-  padding-inline: 0;
 }
 .faq__list p {
   margin: 0;
