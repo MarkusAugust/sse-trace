@@ -61,4 +61,5 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: bunx lotek check index.html
-      - run: node --test test/site.test.mjs
+      # One test loads the extension, which needs a visible browser.
+      - run: xvfb-run -a -s "-screen 0 1500x1100x24" node --test test/site.test.mjs

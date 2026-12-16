@@ -42,7 +42,9 @@ test('a dropped connection is retried by Datastar and shown as such', async () =
     await page.eval('[...document.querySelectorAll(".demo__buttons button")].find((b) => b.textContent === "Load metrics").click(), true');
     await until('the metrics in the app', () => page.eval('document.querySelector("#metrics dd").textContent.includes("ms")'), 10_000);
     await until('the metrics request in the panel', async () => (await page.eval(panelText)).includes('/demo/metrics'));
-    assert.deepEqual(errors, []);
+    // The dropped connection is a real network error now, and the browser logs it. Nothing else may be.
+    assert.deepEqual(errors.filter((e) => !/ERR_FAILED .*\/demo\/metrics/.test(e)), []);
+    assert.equal(errors.length, 1, 'exactly one dropped connection');
   } finally {
     await close();
   }
@@ -57,5 +59,20 @@ test('a phone gets the screenshot instead of the live panel, and no sideways scr
     assert.deepEqual(errors, []);
   } finally {
     await close();
+  }
+});
+
+// With SSE Trace installed, its own inject.js wraps fetch before anything on the page runs. The demo's server has to
+// answer below that (the service worker), or the panel stays empty. This is the case most visitors are in.
+test('with SSE Trace installed, the demo still reaches the panel', async () => {
+  const { startBrowser } = await import('../../test/browser.mjs');
+  const browser = await startBrowser(server.url);
+  try {
+    const { page } = browser;
+    await until('the deploy to go live', () => page.eval('document.getElementById("status")?.textContent === "live"'), 20_000);
+    await until('the request in the panel on the page', async () => (await page.eval(panelText)).includes('/demo/deploy'), 10_000);
+    assert.equal(await page.eval('!!navigator.serviceWorker.controller'), true, 'the service worker answers');
+  } finally {
+    await browser.close();
   }
 });

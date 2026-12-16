@@ -1,31 +1,27 @@
 /*
- * The demo's server. Loaded as a plain script before the extension's inject.js and before Datastar, so that both of
- * them call it as if it were the network.
- *
- * Requests to /demo/* are answered with the streams in data/streams.json, recorded from the test app, one chunk at a
+ * The demo's server: answers /demo/* with the streams in data/streams.json, recorded from the test app, one chunk at a
  * time on the clock they were recorded with. /demo/metrics drops its first connection, as the test app does, so that
- * Datastar retries it. Everything else goes to the real fetch.
+ * Datastar retries it.
+ *
+ * Shared by the service worker (demo-sw.js), which is the normal case, and by the in-page stand-in in
+ * demo-server.js, for browsers where a service worker cannot run.
  */
-(() => {
-  const realFetch = window.fetch.bind(window)
-  const recording = realFetch("/data/streams.json").then((res) => res.json())
+self.demoServer = (() => {
   const DROP_WINDOW = 3000
+  let recording = null
   let lastDrop = -Infinity
 
-  window.fetch = async function (input, init) {
-    const url = new URL(input instanceof Request ? input.url : String(input), location.href)
-    if (url.origin !== location.origin || !url.pathname.startsWith("/demo/")) return realFetch(input, init)
-
+  async function respond(url, fetchFn, signal) {
+    recording ??= fetchFn("/data/streams.json").then((res) => res.json())
     const route = (await recording).routes[url.pathname]
     if (!route) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } })
 
     /* A click drops the connection; Datastar's retry, a moment later, gets through. */
     if (url.pathname === "/demo/metrics" && performance.now() - lastDrop > DROP_WINDOW) {
       lastDrop = performance.now()
-      throw new TypeError("Failed to fetch")
+      return Response.error()
     }
 
-    const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined)
     const encoder = new TextEncoder()
     const timers = []
     const body = new ReadableStream({
@@ -45,4 +41,6 @@
     })
     return new Response(body, { status: route.status, headers: { "content-type": route.contentType, "cache-control": "no-cache" } })
   }
+
+  return { respond }
 })()

@@ -35,7 +35,9 @@ rocket("trace-demo", {
         window.__sseTraceConnect(win.__dsPanelFeed)
         host.dataset.ready = ""
         /* Run the deploy once, so the first thing anyone sees is a panel at work. */
-        timer = setTimeout(() => document.querySelector("[data-autoplay]")?.click(), 500)
+        window.__demoReady.then(() => {
+          timer = setTimeout(() => document.querySelector("[data-autoplay]")?.click(), 500)
+        })
       }
       connect()
     })

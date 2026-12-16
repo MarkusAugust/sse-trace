@@ -16,9 +16,11 @@ bun run record   # data/streams.json, after the demo routes in ../test/app.mjs c
 The build copies the extension's own `panel.html`, `panel.css`, `panel.js`, `features/` and `inject.js` into `dist/ext/`,
 so the demo is always the panel as it is in this commit. On the page:
 
-1. `js/replay-fetch.js` answers requests to `/demo/*` with streams recorded from the test app (`data/streams.json`),
-   on the clock they were recorded with. The first `/demo/metrics` call drops the connection, so Datastar retries.
-2. The extension's `inject.js` wraps that `fetch`, as it wraps the network in a real page, and posts what it sees.
+1. A service worker (`demo-sw.js`) answers requests to `/demo/*` with streams recorded from the test app
+   (`data/streams.json`), on the clock they were recorded with. The first `/demo/metrics` call drops the connection,
+   so Datastar retries. It answers below every fetch wrapper, so an installed SSE Trace sees the demo too.
+2. The extension's `inject.js` wraps `fetch`, as in a real page, and posts what it sees. With SSE Trace installed,
+   the installed one does this, and the copy on the page steps aside.
 3. `js/bridge.js` does what `bridge.js` and `background.js` do in the extension: keeps the messages and feeds them to
    the panel. The panel runs in an iframe in its harness mode (`window.__dsPanelFeed`), and reaches the page through
    `window.__harnessPageEval`, as DevTools' `inspectedWindow.eval` does.
