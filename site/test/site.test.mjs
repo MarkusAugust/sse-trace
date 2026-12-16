@@ -27,6 +27,8 @@ test('the deploy runs once, cleanly, and the real panel shows it', async () => {
     assert.equal(await page.eval('document.querySelector(".demo progress").value'), 1, 'patch-signals reached the progress bar');
     await until('the request in the panel', async () => (await page.eval(panelText)).includes('/demo/deploy'));
     assert.equal((await page.eval(panelText)).includes('WARNINGS ('), false, 'the first thing anyone sees has no warnings');
+    // Each install step is a line or two, not a column of single words.
+    assert.ok(await page.eval('Math.max(...[...document.querySelectorAll(".steps li")].map((li) => li.offsetHeight)) < 120'), 'the install steps read as sentences');
     const body = await page.eval('JSON.stringify(window.__sseTrace.signals().deploy)');
     assert.equal(body, '{"stage":"live","progress":1,"rps":0}', 'the app’s signals are the page’s own, not scoped by Rocket');
     assert.deepEqual(errors, []);

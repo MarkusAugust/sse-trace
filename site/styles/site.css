@@ -474,14 +474,16 @@ code {
 }
 .steps li {
   counter-increment: step;
-  display: grid;
-  grid-template-columns: 2.8em minmax(0, 1fr);
-  padding: 16px 0;
+  position: relative;
+  padding: 16px 0 16px 2.8em;
   border-bottom: 1px solid var(--hud-line);
   color: var(--hud-muted);
 }
 .steps li::before {
   content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 16px;
   font: 700 1.1rem/1.5 var(--f-mono);
   color: var(--hud-cyan);
 }
