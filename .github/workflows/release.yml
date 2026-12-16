@@ -32,6 +32,9 @@ jobs:
           mkdir -p dist/sse-trace
           cp -r manifest.json ./*.html ./*.js panel.css features README.md LICENSE dist/sse-trace/
           cd dist && zip -r "sse-trace-$GITHUB_REF_NAME.zip" sse-trace
+          # The same zip under a fixed name, so that /releases/latest/download/sse-trace.zip is always the newest.
+          # The website's download button points there.
+          cp "sse-trace-$GITHUB_REF_NAME.zip" sse-trace.zip
 
       - name: Publish the zip
         env:
@@ -49,8 +52,8 @@ jobs:
           NOTES
           zip="dist/sse-trace-$GITHUB_REF_NAME.zip"
           if body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body); then
-            gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
+            gh release upload "$GITHUB_REF_NAME" "$zip" dist/sse-trace.zip --clobber
             if [ -z "$body" ]; then gh release edit "$GITHUB_REF_NAME" --notes-file notes.md; fi
           else
-            gh release create "$GITHUB_REF_NAME" "$zip" --verify-tag --title "SSE Trace $GITHUB_REF_NAME" --notes-file notes.md
+            gh release create "$GITHUB_REF_NAME" "$zip" dist/sse-trace.zip --verify-tag --title "SSE Trace $GITHUB_REF_NAME" --notes-file notes.md
           fi

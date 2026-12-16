@@ -31,3 +31,34 @@ jobs:
 
       - name: Run the tests
         run: xvfb-run -a -s "-screen 0 1500x1100x24" node --test test/extension.test.mjs
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Download Chrome for Testing
+        run: |
+          url=$(curl -sSf https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json \
+            | jq -r '.channels.Stable.downloads.chrome[] | select(.platform == "linux64") | .url')
+          curl -sSf -o "$RUNNER_TEMP/chrome.zip" "$url"
+          unzip -q "$RUNNER_TEMP/chrome.zip" -d "$RUNNER_TEMP"
+          echo "BROWSER=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
+
+      # The build fails on an lt- class no bundled stylesheet defines. The LO-TEK check covers the rest of the markup.
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: bunx lotek check index.html
+      - run: node --test test/site.test.mjs

@@ -1,0 +1,24 @@
+# The website in site/. A page, two stylesheets and a few ES modules, assembled by site/scripts/build.ts.
+# No framework and no bundler. The extension itself is not built here: it ships as a zip from GitHub releases.
+
+[build]
+  base = "site"
+  command = "bun install && bun run build"
+  publish = "dist"
+  # Build only when the site, the version in the manifest or the demo it plays back has changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../manifest.json ../test/app.mjs"
+
+# site/bun.lock is written by Bun 1.4, and an older Bun would resolve a different tree.
+[build.environment]
+  BUN_VERSION = "1.4.4"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
