@@ -78,7 +78,7 @@
                   </div>
                   <div class="demo__buttons">
                     <button class="lt-button" type="button" data-autoplay data-on:click="@post('/demo/deploy')">Deploy</button>
-                    <button class="lt-button" data-variant="secondary" type="button" data-on:click="@get('/demo/metrics', {retryInterval: 700})">Load metrics</button>
+                    <button class="lt-button" data-variant="secondary" type="button" data-on:click="@get('/demo/metrics', {retryInterval: 700})">Drop and retry</button>
                     <button class="lt-button" data-variant="secondary" type="button" data-on:click="@get('/demo/bad')">Send a bad stream</button>
                   </div>
                   <dl id="metrics" class="demo__metrics"><dt>p50</dt><dd>—</dd><dt>rps</dt><dd>—</dd><dt>errors</dt><dd>—</dd></dl>
