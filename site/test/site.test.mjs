@@ -41,7 +41,7 @@ test('a dropped connection is retried by Datastar and shown as such', async () =
   const { page, errors, close } = await open();
   try {
     await until('the deploy to go live', () => page.eval('document.getElementById("status").textContent === "live"'), 15_000);
-    await page.eval('[...document.querySelectorAll(".demo__buttons button")].find((b) => b.textContent === "Load metrics").click(), true');
+    await page.eval('[...document.querySelectorAll(".demo__buttons button")].find((b) => b.textContent === "Drop and retry").click(), true');
     await until('the metrics in the app', () => page.eval('document.querySelector("#metrics dd").textContent.includes("ms")'), 10_000);
     await until('the metrics request in the panel', async () => (await page.eval(panelText)).includes('/demo/metrics'));
     // The dropped connection is a real network error now, and the browser logs it. Nothing else may be.
