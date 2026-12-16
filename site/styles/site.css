@@ -1,0 +1,588 @@
+/*
+ * SSE Trace, the website. A quiet HUD around the extension's own panel.
+ *
+ * LO-TEK gives the components, the spacing and a theme whose colours pass contrast. The generator sets a colour's
+ * lightness itself, so the bright cyan is defined here, as --hud-*, and used for accents and lines, never as a fill
+ * behind running text. The panel keeps its own DevTools look inside its iframe; nothing here reaches into it.
+ *
+ * This file is unlayered on purpose, so it wins over LO-TEK's layers without !important.
+ */
+
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/fonts/chakra-petch-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/fonts/chakra-petch-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/fonts/chakra-petch-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/fonts/chakra-petch-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --hud-ink: #04070a;
+  --hud-line: #13262b;
+  --hud-line-strong: #22434a;
+  --hud-text: #d3e6ea;
+  --hud-muted: #8ba5ab;
+  --hud-dim: #5d767c;
+  --hud-cyan: #00f0ff;
+  --hud-cyan-faint: #00f0ff0a;
+  /* The DevTools greys the panel sits in, so the frame around it reads as DevTools. */
+  --dt-bg: #282828;
+  --dt-bar: #3c3c3c;
+  --dt-line: #4a4a4a;
+  --dt-text: #c7c7c7;
+  --f-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --f-system: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --max: 1240px;
+}
+
+html {
+  background: var(--hud-ink);
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--hud-ink);
+  color: var(--hud-text);
+  font-family: var(--f-display);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection {
+  background: var(--hud-cyan);
+  color: var(--hud-ink);
+}
+code {
+  font-family: var(--f-mono);
+  font-size: 0.86em;
+  color: var(--hud-text);
+}
+:focus-visible {
+  outline: 2px solid var(--hud-cyan);
+  outline-offset: 3px;
+}
+
+.wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) + var(--gutter-r));
+  margin-inline: auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter-r);
+}
+.cyan {
+  color: var(--hud-cyan);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.28em;
+  color: var(--hud-text);
+  text-decoration: none;
+}
+.brand__mark {
+  width: 0.62em;
+  height: 1.05em;
+  background: var(--hud-cyan);
+}
+.brand__slash {
+  color: var(--hud-cyan);
+  letter-spacing: 0;
+}
+.eyebrow {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hud-cyan);
+}
+
+/* ---------- top ---------- */
+
+.top {
+  border-bottom: 1px solid var(--hud-line);
+}
+.top__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--lt-spacing-6);
+  padding-block: var(--lt-spacing-4);
+}
+.top__nav {
+  display: flex;
+  gap: var(--lt-spacing-5);
+  margin-left: auto;
+  font-family: var(--f-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.top__nav a {
+  color: var(--hud-muted);
+  text-decoration: none;
+}
+.top__nav a:hover {
+  color: var(--hud-cyan);
+}
+.top__version {
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  color: var(--hud-muted);
+  border: 1px solid var(--hud-line-strong);
+  padding: 0.3em 0.6em;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  padding-block: clamp(40px, 6vw, 80px) clamp(48px, 7vw, 96px);
+  background: linear-gradient(var(--hud-cyan-faint) 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, var(--hud-cyan-faint) 1px, transparent 1px) 0 0 / 32px 100%, var(--hud-ink);
+  border-bottom: 1px solid var(--hud-line);
+}
+.hero__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--lt-spacing-6);
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+.hero__copy {
+  display: grid;
+  gap: var(--lt-spacing-4);
+  max-width: 760px;
+  min-width: 0;
+}
+.hero__title {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(2.3rem, 5.6vw, 4.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #effdff;
+  text-wrap: balance;
+}
+.hero__lead {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--hud-muted);
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lt-spacing-3);
+}
+.cta.lt-button {
+  font-family: var(--f-mono);
+  font-weight: 600;
+  min-height: 46px;
+  padding-inline: var(--lt-spacing-5);
+  background: var(--hud-cyan);
+  border-color: var(--hud-cyan);
+  color: var(--hud-ink);
+}
+.cta.lt-button:hover {
+  background: #7ff7ff;
+  border-color: #7ff7ff;
+}
+.cta.lt-button[data-variant="secondary"] {
+  background: transparent;
+  color: var(--hud-cyan);
+  border-color: var(--hud-line-strong);
+}
+.cta.lt-button[data-variant="secondary"]:hover {
+  border-color: var(--hud-cyan);
+}
+
+/* ---------- the demo: a page with DevTools docked below it ---------- */
+
+.frame {
+  display: block;
+  position: relative;
+  border: 1px solid var(--hud-line-strong);
+  background: var(--dt-bg);
+}
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--hud-cyan);
+  pointer-events: none;
+}
+.frame::before {
+  top: -6px;
+  left: -6px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.frame::after {
+  bottom: -6px;
+  right: -6px;
+  border-left: 0;
+  border-top: 0;
+}
+.frame__bar {
+  padding: 8px 12px;
+  background: var(--dt-bar);
+  border-bottom: 1px solid var(--dt-line);
+}
+.frame__url {
+  display: block;
+  max-width: 420px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--dt-bg);
+  color: var(--dt-text);
+  font: 12px/1.5 var(--f-system);
+}
+.frame__devtools {
+  display: block;
+  border-top: 1px solid var(--dt-line);
+}
+.frame__tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 8px;
+  background: var(--dt-bar);
+  border-bottom: 1px solid var(--dt-line);
+  font: 12px/1 var(--f-system);
+  color: var(--dt-text);
+  overflow: hidden;
+}
+.frame__tabs span {
+  padding: 9px 10px;
+  white-space: nowrap;
+}
+.frame__tabs .is-current {
+  color: #8ab4f8;
+  box-shadow: inset 0 -2px 0 #8ab4f8;
+}
+.frame__panel {
+  height: 480px;
+  background: var(--dt-bg);
+}
+.frame__iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.frame__note {
+  margin: var(--lt-spacing-4) 0 0;
+  max-width: 82ch;
+  font-size: 0.92rem;
+  color: var(--hud-dim);
+}
+.frame__still {
+  display: none;
+  margin: 0;
+}
+.frame__still img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.frame__still figcaption {
+  padding: 10px 12px;
+  font: 600 0.8rem/1.4 var(--f-mono);
+  color: var(--hud-cyan);
+  border-top: 1px solid var(--dt-line);
+  background: var(--hud-ink);
+}
+
+/* The demo app is drawn plain, like any app someone would point SSE Trace at. */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--lt-spacing-5);
+  padding: var(--lt-spacing-5);
+  background: #0d1418;
+  font-size: 0.92rem;
+}
+.demo__side {
+  display: grid;
+  align-content: start;
+  gap: var(--lt-spacing-4);
+  min-width: 0;
+}
+.demo__main {
+  display: grid;
+  align-content: start;
+  gap: var(--lt-spacing-3);
+  min-width: 0;
+}
+.demo__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lt-spacing-3);
+}
+.demo__repo {
+  font-weight: 600;
+}
+.demo__progress {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  align-items: center;
+  gap: var(--lt-spacing-3);
+  font: 0.74rem var(--f-mono);
+  color: var(--hud-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.demo__progress .lt-progress {
+  width: 100%;
+}
+.demo__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lt-spacing-2);
+}
+.demo__buttons .lt-button {
+  font-family: var(--f-display);
+}
+.demo__metrics {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  gap: 2px var(--lt-spacing-3);
+  font-family: var(--f-mono);
+}
+.demo__metrics dt {
+  font-size: 0.66rem;
+  color: var(--hud-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.demo__metrics dd {
+  margin: 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.demo__log {
+  list-style: none;
+  margin: 0;
+  padding: var(--lt-spacing-3);
+  min-height: 9.4em;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  border: 1px solid var(--hud-line);
+  background: #070d10;
+  font: 0.76rem/1.5 var(--f-mono);
+  color: var(--hud-muted);
+}
+.demo__log b {
+  display: inline-block;
+  width: 3.6em;
+  color: var(--hud-text);
+  font-weight: 600;
+}
+.demo__toasts {
+  display: grid;
+  gap: 6px;
+  min-height: 2.4em;
+}
+.toast {
+  padding: 8px 12px;
+  border: 1px solid #3dffa855;
+  background: #3dffa812;
+  color: #c9ffe6;
+  font-size: 0.84rem;
+}
+
+/* ---------- sections ---------- */
+
+.sec {
+  padding-block: clamp(56px, 8vw, 112px);
+  border-bottom: 1px solid var(--hud-line);
+}
+.sec__title {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: #effdff;
+  text-wrap: balance;
+}
+.sec__lead {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--hud-muted);
+}
+.install,
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+.install__lead,
+.faq__lead {
+  display: grid;
+  gap: var(--lt-spacing-4);
+  justify-items: start;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  border-top: 1px solid var(--hud-line);
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 16px 0 16px 2.8em;
+  border-bottom: 1px solid var(--hud-line);
+  color: var(--hud-muted);
+}
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 16px;
+  font: 700 1.1rem/1.5 var(--f-mono);
+  color: var(--hud-cyan);
+}
+.steps b {
+  color: #effdff;
+  font-weight: 600;
+}
+/* The ghost accordion as LO-TEK draws it, padding and hover included, with a rule between the questions. */
+.faq__list .lt-accordion {
+  border-bottom: 1px solid var(--hud-line);
+}
+.faq__list .lt-accordion + .lt-accordion {
+  margin-block-start: 0;
+}
+.faq__list .lt-accordion > summary {
+  font-size: 1.08rem;
+}
+.faq__list .lt-accordion[open] > summary {
+  color: var(--hud-cyan);
+}
+.faq__list p {
+  margin: 0;
+  color: var(--hud-muted);
+  max-width: 62ch;
+}
+
+/* ---------- footer ---------- */
+
+.foot {
+  padding-block: var(--lt-spacing-7) calc(var(--lt-spacing-7) + env(safe-area-inset-bottom, 0px));
+}
+.foot__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lt-spacing-3) var(--lt-spacing-7);
+  font: 0.76rem var(--f-mono);
+  color: var(--hud-dim);
+}
+.foot__inner p {
+  margin: 0;
+}
+.brand--small {
+  font-size: 0.72rem;
+}
+.foot .lt-link {
+  color: var(--hud-muted);
+}
+
+/* The Søbernetics mark, as on the other Søbernetics sites: small, the page's quiet text colour, and Søbernetics' own
+   red for its accent rather than this page's cyan, because a mark that changes hue per project is not a mark. */
+.sobernetics {
+  --sobernetics-accent: #f44851;
+  display: inline-block;
+  margin-left: auto;
+  color: var(--hud-muted);
+}
+.sobernetics:hover,
+.sobernetics:focus-visible {
+  color: #effdff;
+}
+.sobernetics svg {
+  display: block;
+  height: 18px;
+  width: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---------- narrow screens: the screenshot stands in for the live demo ---------- */
+
+@media (max-width: 1020px) {
+  .install,
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 759px) {
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .frame__page,
+  .frame__devtools,
+  .frame__note {
+    display: none;
+  }
+  .frame__still {
+    display: block;
+  }
+  .sobernetics {
+    margin-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .top__nav a:not([href^="https"]) {
+    display: none;
+  }
+}

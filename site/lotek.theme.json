@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/@lo-tek/interfaces/src/tokens/theme.schema.json",
+  "accent": "#00F0FF",
+  "neutral": "#0A0F14",
+  "warning": "#FFB000",
+  "danger": "#FF2D75",
+  "success": "#3DFFA8",
+  "brand1": "#7CF9FF",
+  "brand2": "#B48CFF",
+  "brand3": "#FF7AD9",
+  "typography": {
+    "fontFamily": "\"Chakra Petch\", \"Segoe UI\", system-ui, sans-serif",
+    "weights": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700, "button": 600 },
+    "lineHeights": { "default": 1.55, "heading": 1.05, "article": 1.6, "compact": 1.35 }
+  },
+  "shape": { "buttonRadius": "0", "fieldRadius": "0", "surfaceRadius": "0", "buttonBorderWidth": "1px" }
+}

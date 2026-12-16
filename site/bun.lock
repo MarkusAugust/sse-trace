@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "sse-trace-site",
+      "dependencies": {
+        "@lo-tek/interfaces": "1.0.0-rc.1",
+      },
+    },
+  },
+  "packages": {
+    "@lo-tek/interfaces": ["@lo-tek/interfaces@1.0.0-rc.1", "", { "bin": { "lotek": "dist/cli.js" } }, "sha512-DWiAF30QpPNqZ4CbKxLjUjJ4sY8ys0732oIbms9KlK2rcaM7QptaAp+zgGvQjNdvKzfwXbIvE4RrajeQi5+ISw=="],
+  }
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SSE Trace · DevTools for Datastar streams</title>
+    <meta
+      name="description"
+      content="A Chrome DevTools panel for Datastar's SSE streams. See every patch, signal and retry, event by event, with warnings for the mistakes Datastar ignores."
+    />
+    <link rel="canonical" href="https://sse-trace.sobernetics.no/" />
+    <meta name="theme-color" content="#04070a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sse-trace.sobernetics.no/" />
+    <meta property="og:title" content="SSE Trace · DevTools for Datastar streams" />
+    <meta property="og:description" content="Every Datastar event, on the wire. Patches, signals and retries in their own DevTools panel." />
+    <meta property="og:image" content="https://sse-trace.sobernetics.no/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/lotek.css" />
+    <link rel="stylesheet" href="/site.css" />
+    <!-- The demo's server, the bridge to the panel and the extension's own inject.js, in that order, before Datastar. -->
+    <script src="/js/demo-core.js"></script>
+    <script src="/js/demo-server.js"></script>
+    <script src="/js/bridge.js"></script>
+    <script src="/ext/inject.js"></script>
+    <link rel="modulepreload" href="/vendor/datastar-rocket.js" />
+    <script type="module" src="/js/main.js"></script>
+  </head>
+  <body>
+    <a class="lt-skip-link" href="#main">Skip to content</a>
+
+    <header class="top">
+      <div class="wrap top__inner">
+        <a class="brand" href="/" aria-label="SSE Trace, home"><span class="brand__mark" aria-hidden="true"></span>SSE<span class="brand__slash">//</span>TRACE</a>
+        <nav class="top__nav" aria-label="Sections">
+          <a href="#install">Install</a>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/MarkusAugust/sse-trace">GitHub</a>
+        </nav>
+        <span class="top__version">v{{version}}</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero__inner">
+          <div class="hero__copy">
+            <p class="eyebrow">Chrome DevTools extension for Datastar 1.0</p>
+            <h1 id="hero-title" class="hero__title">Every Datastar event, <span class="cyan">on the wire.</span></h1>
+            <p class="hero__lead">
+              Datastar reads its streams with <code>fetch</code>, so Chrome's EventStream tab stays empty. SSE Trace adds a DevTools panel
+              that shows them event by event, with the Datastar fields parsed and the mistakes flagged.
+            </p>
+          </div>
+          <div class="hero__actions">
+            <a class="lt-button cta" href="https://github.com/MarkusAugust/sse-trace/releases/latest/download/sse-trace.zip">Download v{{version}}</a>
+            <a class="lt-button cta" data-variant="secondary" href="https://github.com/MarkusAugust/sse-trace">Source on GitHub</a>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <div class="frame">
+            <div class="frame__page">
+              <div class="frame__bar"><span class="frame__url">localhost:8080/deploy</span></div>
+              <div id="demo-app" class="demo" data-signals="{deploy: {stage: 'idle', progress: 0, rps: 0}}">
+                <div class="demo__side">
+                  <div class="demo__head">
+                    <span class="demo__repo">acme / storefront</span>
+                    <span id="status" class="lt-badge" data-color="neutral">idle</span>
+                  </div>
+                  <div class="demo__progress">
+                    <span class="demo__stage" data-text="$deploy.stage">idle</span>
+                    <progress class="lt-progress" max="1" value="0" data-attr:value="$deploy.progress" aria-label="Deploy progress"></progress>
+                  </div>
+                  <div class="demo__buttons">
+                    <button class="lt-button" type="button" data-autoplay data-on:click="@post('/demo/deploy')">Deploy</button>
+                    <button class="lt-button" data-variant="secondary" type="button" data-on:click="@get('/demo/metrics', {retryInterval: 700})">Load metrics</button>
+                    <button class="lt-button" data-variant="secondary" type="button" data-on:click="@get('/demo/bad')">Send a bad stream</button>
+                  </div>
+                  <dl id="metrics" class="demo__metrics"><dt>p50</dt><dd>—</dd><dt>rps</dt><dd>—</dd><dt>errors</dt><dd>—</dd></dl>
+                </div>
+                <div class="demo__main">
+                  <ol id="log" class="demo__log"></ol>
+                  <div id="toasts" class="demo__toasts"></div>
+                </div>
+              </div>
+            </div>
+            <trace-demo class="frame__devtools">
+              <div class="frame__tabs" aria-hidden="true">
+                <span>Elements</span><span>Console</span><span>Sources</span><span>Network</span><span class="is-current">SSE Trace</span>
+              </div>
+              <div class="frame__panel" data-panel></div>
+            </trace-demo>
+            <figure class="frame__still">
+              <picture>
+                <source media="(max-width: 759px)" srcset="/demo.png" />
+                <img
+                  src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                  width="1240"
+                  height="786"
+                  alt="The SSE Trace panel in DevTools, showing a deploy stream from the demo app."
+                />
+              </picture>
+              <figcaption>Try the live demo on a larger screen.</figcaption>
+            </figure>
+          </div>
+          <p class="frame__note">
+            This is the extension's own panel, running on this page. The streams are recorded from the project's test app, and Datastar
+            applies them to the app above. Press a button, then hover an event to see its target.
+          </p>
+        </div>
+      </section>
+
+      <section class="sec" id="install" aria-labelledby="install-title">
+        <div class="wrap install">
+          <div class="install__lead">
+            <p class="eyebrow">Install</p>
+            <h2 id="install-title" class="sec__title">Four steps. No store, no build.</h2>
+            <p class="sec__lead">
+              Works in Chrome, Edge, Brave and other Chromium browsers, version 111 or newer. There are no dependencies, so you can also clone
+              the repository and load that folder directly.
+            </p>
+          </div>
+          <ol class="steps">
+            <li><b>Download the zip</b> and unpack it somewhere it can stay. Chrome loads the extension from that folder.</li>
+            <li><b>Open <code>chrome://extensions</code></b> and turn on Developer mode.</li>
+            <li><b>Click Load unpacked</b> and choose the <code>sse-trace</code> folder.</li>
+            <li><b>Reload the page</b> you want to look at and open DevTools. The panel is called SSE Trace.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="sec" id="faq" aria-labelledby="faq-title">
+        <div class="wrap faq">
+          <div class="faq__lead">
+            <p class="eyebrow">Questions</p>
+            <h2 id="faq-title" class="sec__title">Before you load it.</h2>
+          </div>
+          <div class="faq__list">
+            <details class="lt-accordion" data-variant="ghost">
+              <summary>Does my traffic leave the browser?</summary>
+              <div class="lt-accordion__content">
+                <p>
+                  No. What the extension records stays in the browser. It wraps <code>fetch</code> on every page but only changes how Datastar
+                  requests and SSE responses are handled. To limit it further, change <code>matches</code> in <code>manifest.json</code>, for
+                  example to <code>http://localhost/*</code>.
+                </p>
+              </div>
+            </details>
+            <details class="lt-accordion" data-variant="ghost">
+              <summary>Is this made by the Datastar team?</summary>
+              <div class="lt-accordion__content">
+                <p>No. SSE Trace is an independent project. It is not made or endorsed by the Datastar team, and it is not part of Datastar Pro.</p>
+              </div>
+            </details>
+            <details class="lt-accordion" data-variant="ghost">
+              <summary>Which Datastar versions does it understand?</summary>
+              <div class="lt-accordion__content">
+                <p>It relies on how Datastar 1.0.5 behaves. A later version can change details such as the retry rules.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot__inner">
+        <span class="brand brand--small"><span class="brand__mark" aria-hidden="true"></span>SSE<span class="brand__slash">//</span>TRACE</span>
+        <p>
+          MIT © August Søberg-Klyver. Built with <a class="lt-link" href="https://lo-tek.sobernetics.no/">LO-TEK</a> and
+          <a class="lt-link" href="https://data-star.dev/reference/rocket">Datastar Rocket</a>.
+        </p>
+        <a class="sobernetics" href="https://sobernetics.no">{{sobernetics}}</a>
+      </div>
+    </footer>
+  </body>
+</html>

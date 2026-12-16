@@ -49,14 +49,54 @@ const BAD_EVENTS = [
   'event: datastar-patch-signals\ndata: signals {hits: oops(',
 ];
 
+// The demo the website plays back (site/scripts/record.mjs): a deploy that streams its progress, and a metrics stream
+// whose first attempt is dropped so that Datastar retries it. The mistakes are in /bad.
+const DEPLOY = [
+  [{ deploy: { stage: 'queued', progress: 0 } }, ['outer', null, '<ol id="log" class="demo__log"></ol><div id="toasts" class="demo__toasts"></div>']],
+  [{ deploy: { stage: 'build', progress: 0.08 } }, ['outer', null, '<span id="status" class="lt-badge" data-color="warning">building</span>']],
+  [null, ['append', '#log', '<li><b>build</b> bundling 14 modules</li>']],
+  [{ deploy: { progress: 0.27 } }, ['append', '#log', '<li><b>build</b> 48.2 kB → 13.9 kB gzip</li>']],
+  [{ deploy: { stage: 'test', progress: 0.41 } }, ['outer', null, '<span id="status" class="lt-badge" data-color="warning">testing</span>']],
+  [null, ['append', '#log', '<li><b>test</b> 212 passed</li>']],
+  [null, ['append', '#toasts', '<div class="toast">Tests green</div>']],
+  [{ deploy: { stage: 'ship', progress: 0.66 } }, ['outer', null, '<span id="status" class="lt-badge" data-color="warning">shipping</span>']],
+  [null, ['append', '#log', '<li><b>ship</b> eu-north · us-east · ap-south</li>']],
+  [{ deploy: { progress: 0.88 } }, ['append', '#log', '<li><b>ship</b> edge cache warmed</li>']],
+  [{ deploy: { stage: 'live', progress: 1 } }, ['outer', null, '<span id="status" class="lt-badge" data-color="success">live</span>']],
+  [null, ['append', '#toasts', '<div class="toast">Deployed a4c3dab to 3 regions</div>']],
+];
+
 export async function startApp() {
   const bundle = await datastarBundle();
+  let metricsAttempts = 0;
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
     const sse = () => res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
     const elements = (html) => res.write(`event: datastar-patch-elements\ndata: elements ${html}\n\n`);
     const signals = (obj) => res.write(`event: datastar-patch-signals\ndata: signals ${JSON.stringify(obj)}\n\n`);
+    const patch = (mode, selector, html) =>
+      res.write(
+        `event: datastar-patch-elements\n${mode === 'outer' ? '' : `data: mode ${mode}\n`}` +
+          `${selector ? `data: selector ${selector}\n` : ''}data: elements ${html}\n\n`,
+      );
     switch (path) {
+      case '/deploy':
+        sse();
+        for (const [sig, el] of DEPLOY) {
+          if (sig) signals(sig);
+          if (el) patch(...el);
+          await wait(140 + Math.round(Math.random() * 160));
+        }
+        return res.end();
+      case '/metrics':
+        if (++metricsAttempts === 1) return req.socket.destroy();
+        sse();
+        for (const [p50, rps] of [[41, 0.8], [38, 1.1], [36, 1.4], [37, 1.6], [35, 1.9]]) {
+          patch('outer', null, `<dl id="metrics" class="demo__metrics"><dt>p50</dt><dd>${p50} ms</dd><dt>rps</dt><dd>${rps}k</dd><dt>errors</dt><dd>0.0%</dd></dl>`);
+          signals({ deploy: { rps: rps * 1000 } });
+          await wait(260);
+        }
+        return res.end();
       case '/':
         return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
       case '/datastar.js':

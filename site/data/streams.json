@@ -1,0 +1,111 @@
+{
+ "recordedFrom": "test/app.mjs",
+ "datastar": "1.0.5",
+ "routes": {
+  "/demo/deploy": {
+   "method": "POST",
+   "status": 200,
+   "contentType": "text/event-stream",
+   "chunks": [
+    {
+     "t": 12,
+     "text": "event: datastar-patch-signals\ndata: signals {\"deploy\":{\"stage\":\"queued\",\"progress\":0}}\n\nevent: datastar-patch-elements\ndata: elements <ol id=\"log\" class=\"demo__log\"></ol><div id=\"toasts\" class=\"demo__toasts\"></div>\n\n"
+    },
+    {
+     "t": 187,
+     "text": "event: datastar-patch-signals\ndata: signals {\"deploy\":{\"stage\":\"build\",\"progress\":0.08}}\n\nevent: datastar-patch-elements\ndata: elements <span id=\"status\" class=\"lt-badge\" data-color=\"warning\">building</span>\n\n"
+    },
+    {
+     "t": 453,
+     "text": "event: datastar-patch-elements\ndata: mode append\ndata: selector #log\ndata: elements <li><b>build</b> bundling 14 modules</li>\n\n"
+    },
+    {
+     "t": 609,
+     "text": "event: datastar-patch-signals\ndata: signals {\"deploy\":{\"progress\":0.27}}\n\nevent: datastar-patch-elements\ndata: mode append\ndata: selector #log\ndata: elements <li><b>build</b> 48.2 kB → 13.9 kB gzip</li>\n\n"
+    },
+    {
+     "t": 824,
+     "text": "event: datastar-patch-signals\ndata: signals {\"deploy\":{\"stage\":\"test\",\"progress\":0.41}}\n\nevent: datastar-patch-elements\ndata: elements <span id=\"status\" class=\"lt-badge\" data-color=\"warning\">testing</span>\n\n"
+    },
+    {
+     "t": 1036,
+     "text": "event: datastar-patch-elements\ndata: mode append\ndata: selector #log\ndata: elements <li><b>test</b> 212 passed</li>\n\n"
+    },
+    {
+     "t": 1265,
+     "text": "event: datastar-patch-elements\ndata: mode append\ndata: selector #toasts\ndata: elements <div class=\"toast\">Tests green</div>\n\n"
+    },
+    {
+     "t": 1470,
+     "text": "event: datastar-patch-signals\ndata: signals {\"deploy\":{\"stage\":\"ship\",\"progress\":0.66}}\n\nevent: datastar-patch-elements\ndata: elements <span id=\"status\" class=\"lt-badge\" data-color=\"warning\">shipping</span>\n\n"
+    },
+    {
+     "t": 1621,
+     "text": "event: datastar-patch-elements\ndata: mode append\ndata: selector #log\ndata: elements <li><b>ship</b> eu-north · us-east · ap-south</li>\n\n"
+    },
+    {
+     "t": 1767,
+     "text": "event: datastar-patch-signals\ndata: signals {\"deploy\":{\"progress\":0.88}}\n\nevent: datastar-patch-elements\ndata: mode append\ndata: selector #log\ndata: elements <li><b>ship</b> edge cache warmed</li>\n\n"
+    },
+    {
+     "t": 2054,
+     "text": "event: datastar-patch-signals\ndata: signals {\"deploy\":{\"stage\":\"live\",\"progress\":1}}\n\nevent: datastar-patch-elements\ndata: elements <span id=\"status\" class=\"lt-badge\" data-color=\"success\">live</span>\n\n"
+    },
+    {
+     "t": 2341,
+     "text": "event: datastar-patch-elements\ndata: mode append\ndata: selector #toasts\ndata: elements <div class=\"toast\">Deployed a4c3dab to 3 regions</div>\n\n"
+    }
+   ]
+  },
+  "/demo/metrics": {
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/event-stream",
+   "chunks": [
+    {
+     "t": 1,
+     "text": "event: datastar-patch-elements\ndata: elements <dl id=\"metrics\" class=\"demo__metrics\"><dt>p50</dt><dd>41 ms</dd><dt>rps</dt><dd>0.8k</dd><dt>errors</dt><dd>0.0%</dd></dl>\n\nevent: datastar-patch-signals\ndata: signals {\"deploy\":{\"rps\":800}}\n\n"
+    },
+    {
+     "t": 262,
+     "text": "event: datastar-patch-elements\ndata: elements <dl id=\"metrics\" class=\"demo__metrics\"><dt>p50</dt><dd>38 ms</dd><dt>rps</dt><dd>1.1k</dd><dt>errors</dt><dd>0.0%</dd></dl>\n\nevent: datastar-patch-signals\ndata: signals {\"deploy\":{\"rps\":1100}}\n\n"
+    },
+    {
+     "t": 524,
+     "text": "event: datastar-patch-elements\ndata: elements <dl id=\"metrics\" class=\"demo__metrics\"><dt>p50</dt><dd>36 ms</dd><dt>rps</dt><dd>1.4k</dd><dt>errors</dt><dd>0.0%</dd></dl>\n\nevent: datastar-patch-signals\ndata: signals {\"deploy\":{\"rps\":1400}}\n\n"
+    },
+    {
+     "t": 785,
+     "text": "event: datastar-patch-elements\ndata: elements <dl id=\"metrics\" class=\"demo__metrics\"><dt>p50</dt><dd>37 ms</dd><dt>rps</dt><dd>1.6k</dd><dt>errors</dt><dd>0.0%</dd></dl>\n\nevent: datastar-patch-signals\ndata: signals {\"deploy\":{\"rps\":1600}}\n\n"
+    },
+    {
+     "t": 1045,
+     "text": "event: datastar-patch-elements\ndata: elements <dl id=\"metrics\" class=\"demo__metrics\"><dt>p50</dt><dd>35 ms</dd><dt>rps</dt><dd>1.9k</dd><dt>errors</dt><dd>0.0%</dd></dl>\n\nevent: datastar-patch-signals\ndata: signals {\"deploy\":{\"rps\":1900}}\n\n"
+    }
+   ]
+  },
+  "/demo/bad": {
+   "method": "GET",
+   "status": 200,
+   "contentType": "text/event-stream",
+   "chunks": [
+    {
+     "t": 1,
+     "text": "event: datastar-patch-elements\ndata: mode innner\ndata: selector #result\ndata: elements <p>x</p>\n\n"
+    },
+    {
+     "t": 52,
+     "text": "event: datastar-patch-elements\ndata: mode inner\ndata: selector #nope\ndata: elements <p>x</p>\n\n"
+    },
+    {
+     "t": 104,
+     "text": "event: datastar-merge-fragments\ndata: fragments <p>x</p>\n\n"
+    },
+    {
+     "t": 154,
+     "text": "event: datastar-patch-signals\ndata: signals {hits: oops(\n\n"
+    }
+   ]
+  }
+ }
+}
