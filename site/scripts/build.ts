@@ -56,6 +56,13 @@ await cp(join(root, "js"), join(dist, "js"), { recursive: true })
 await cp(join(root, "data"), join(dist, "data"), { recursive: true })
 await cp(join(root, "fonts"), join(dist, "fonts"), { recursive: true })
 await cp(join(root, "vendor", "datastar-rocket.js"), join(dist, "vendor", "datastar-rocket.js"))
-await cp(join(root, "og.png"), join(dist, "og.png")).catch(() => console.warn("og.png is missing. Run `bun run og`."))
+/* The extension's own panel and inject.js, as they are in the repository. The demo runs the real thing. */
+await mkdir(join(dist, "ext"), { recursive: true })
+for (const file of ["panel.html", "panel.css", "panel.js", "inject.js"]) await cp(join(root, "..", file), join(dist, "ext", file))
+await cp(join(root, "..", "features"), join(dist, "ext", "features"), { recursive: true })
+
+for (const picture of ["og.png", "demo.png"]) {
+  await cp(join(root, picture), join(dist, picture)).catch(() => console.warn(`${picture} is missing. Run \`bun run shots\`.`))
+}
 
 console.log(`Wrote dist/ for v${version}`)

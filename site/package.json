@@ -7,7 +7,7 @@
     "dev": "bun scripts/build.ts && bun scripts/dev.ts",
     "theme": "bunx lotek theme lotek.theme.json --out=styles/theme.css",
     "record": "node scripts/record.mjs",
-    "og": "bun scripts/build.ts && node scripts/og-card.mjs",
+    "shots": "bun scripts/build.ts && node scripts/shots.mjs && bun scripts/build.ts",
     "test": "node --test test/site.test.mjs"
   },
   "dependencies": {

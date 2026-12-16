@@ -20,9 +20,12 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/lotek.css" />
     <link rel="stylesheet" href="/site.css" />
+    <!-- The demo's server, the bridge to the panel and the extension's own inject.js, in that order, before Datastar. -->
+    <script src="/js/replay-fetch.js"></script>
+    <script src="/js/bridge.js"></script>
+    <script src="/ext/inject.js"></script>
     <link rel="modulepreload" href="/vendor/datastar-rocket.js" />
     <script type="module" src="/js/main.js"></script>
   </head>
@@ -30,11 +33,9 @@
     <a class="lt-skip-link" href="#main">Skip to content</a>
 
     <header class="top">
-      <div class="top__inner">
+      <div class="wrap top__inner">
         <a class="brand" href="/" aria-label="SSE Trace, home"><span class="brand__mark" aria-hidden="true"></span>SSE<span class="brand__slash">//</span>TRACE</a>
         <nav class="top__nav" aria-label="Sections">
-          <a href="#views">Views</a>
-          <a href="#warnings">Warnings</a>
           <a href="#install">Install</a>
           <a href="#faq">FAQ</a>
           <a href="https://github.com/MarkusAugust/sse-trace">GitHub</a>
@@ -45,126 +46,72 @@
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="wrap hero__copy">
-          <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Chrome DevTools extension for Datastar 1.0</p>
-          <h1 id="hero-title" class="hero__title">Every Datastar event, <span class="foil">on the wire.</span></h1>
-          <p class="hero__lead">
-            Chrome's EventStream tab stays empty for streams read with <code>fetch</code>, and that is how Datastar reads them.
-            SSE Trace adds a DevTools panel that shows those streams event by event, with the Datastar fields parsed.
-          </p>
+        <div class="wrap hero__inner">
+          <div class="hero__copy">
+            <p class="eyebrow">Chrome DevTools extension for Datastar 1.0</p>
+            <h1 id="hero-title" class="hero__title">Every Datastar event, <span class="cyan">on the wire.</span></h1>
+            <p class="hero__lead">
+              Datastar reads its streams with <code>fetch</code>, so Chrome's EventStream tab stays empty. SSE Trace adds a DevTools panel
+              that shows them event by event, with the Datastar fields parsed and the mistakes flagged.
+            </p>
+          </div>
           <div class="hero__actions">
             <a class="lt-button cta" href="https://github.com/MarkusAugust/sse-trace/releases/latest/download/sse-trace.zip">Download v{{version}}</a>
             <a class="lt-button cta" data-variant="secondary" href="https://github.com/MarkusAugust/sse-trace">Source on GitHub</a>
           </div>
-          <ul class="specs" aria-label="At a glance">
-            <li>Chrome, Edge, Brave</li>
-            <li>Chrome 111+</li>
-            <li>No dependencies</li>
-            <li>MIT</li>
-          </ul>
         </div>
 
         <div class="wrap">
-          <div class="rig" data-boot>
-            <span class="rig__corner" aria-hidden="true"></span>
-            <div class="win">
-              <div class="win__bar"><span class="win__lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win__url">localhost:8080/deploy</span></div>
+          <div class="frame">
+            <div class="frame__page">
+              <div class="frame__bar"><span class="frame__url">localhost:8080/deploy</span></div>
               <div id="demo-app" class="demo" data-signals="{deploy: {stage: 'idle', progress: 0, rps: 0}}">
-                <div class="demo__head">
-                  <span class="demo__repo">acme / storefront</span>
-                  <span id="status" class="lt-badge" data-color="neutral">idle</span>
+                <div class="demo__side">
+                  <div class="demo__head">
+                    <span class="demo__repo">acme / storefront</span>
+                    <span id="status" class="lt-badge" data-color="neutral">idle</span>
+                  </div>
+                  <div class="demo__progress">
+                    <span class="demo__stage" data-text="$deploy.stage">idle</span>
+                    <progress class="lt-progress" max="1" value="0" data-attr:value="$deploy.progress" aria-label="Deploy progress"></progress>
+                  </div>
+                  <div class="demo__buttons">
+                    <button class="lt-button" type="button" data-autoplay data-on:click="@post('/demo/deploy')">Deploy</button>
+                    <button class="lt-button" data-variant="secondary" type="button" data-on:click="@get('/demo/metrics', {retryInterval: 700})">Load metrics</button>
+                    <button class="lt-button" data-variant="secondary" type="button" data-on:click="@get('/demo/bad')">Send a bad stream</button>
+                  </div>
+                  <dl id="metrics" class="demo__metrics"><dt>p50</dt><dd>—</dd><dt>rps</dt><dd>—</dd><dt>errors</dt><dd>—</dd></dl>
                 </div>
-                <div class="demo__progress">
-                  <span class="demo__stage" data-text="$deploy.stage">idle</span>
-                  <progress class="lt-progress" max="1" value="0" data-attr:value="$deploy.progress" aria-label="Deploy progress"></progress>
-                  <span class="demo__pct" data-text="Math.round($deploy.progress * 100) + '%'">0%</span>
+                <div class="demo__main">
+                  <ol id="log" class="demo__log"></ol>
+                  <div id="toasts" class="demo__toasts"></div>
                 </div>
-                <ol id="log" class="demo__log" aria-label="Deploy log"></ol>
-                <dl id="metrics" class="demo__metrics"><dt>p50</dt><dd>—</dd><dt>rps</dt><dd>—</dd><dt>errors</dt><dd>—</dd></dl>
-                <div id="toasts" class="demo__toasts"></div>
               </div>
             </div>
-            <trace-replay class="dock" src="/data/replay.json" still="14"></trace-replay>
+            <trace-demo class="frame__devtools">
+              <div class="frame__tabs" aria-hidden="true">
+                <span>Elements</span><span>Console</span><span>Sources</span><span>Network</span><span class="is-current">SSE Trace</span>
+              </div>
+              <div class="frame__panel" data-panel></div>
+            </trace-demo>
+            <figure class="frame__still">
+              <picture>
+                <source media="(max-width: 759px)" srcset="/demo.png" />
+                <img
+                  src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                  width="1240"
+                  height="786"
+                  alt="The SSE Trace panel in DevTools, showing a deploy stream from the demo app."
+                />
+              </picture>
+              <figcaption>Try the live demo on a larger screen.</figcaption>
+            </figure>
           </div>
-          <p class="rig__note">
-            A real stream, recorded from the project's test app and patched into the page above by Datastar itself. Hover an event to
-            see what it targets.
+          <p class="frame__note">
+            This is the extension's own panel, running on this page. The streams are recorded from the project's test app, and Datastar
+            applies them to the app above. Press a button, then hover an event to see its target.
           </p>
         </div>
-      </section>
-
-      <section class="sec" id="views" aria-labelledby="views-title">
-        <div class="wrap sec__intro">
-          <p class="eyebrow">Three views</p>
-          <h2 id="views-title" class="sec__title">The same stream, three ways.</h2>
-          <p class="sec__lead">The tabs at the top left of the panel. Everything below is driven by the stream playing in the hero.</p>
-        </div>
-
-        <article class="wrap view" aria-labelledby="v-requests">
-          <div class="view__text">
-            <p class="view__tag">Requests</p>
-            <h3 id="v-requests" class="view__title">Every request, and what became of it.</h3>
-            <p>
-              Method, path, status, duration, number of events and size in both directions. Open one to see its URL, query parameters,
-              the signals it sent and what changed since the previous call.
-            </p>
-            <ul class="ticks">
-              <li>Datastar's own phases: started, finished, error, retrying, retries-failed, with the chain of attempts.</li>
-              <li><b>Resend</b> with the original signals, with the page's current signals, or as a raw fetch.</li>
-              <li><b>Edit and send</b>, <b>Copy URL</b> and <b>Copy as curl</b>.</li>
-              <li><b>Abort</b> an open stream, or <b>simulate a network error</b> and watch Datastar retry.</li>
-            </ul>
-          </div>
-          <trace-request class="view__demo" index="1"></trace-request>
-        </article>
-
-        <article class="wrap view view--flip" aria-labelledby="v-signals">
-          <div class="view__text">
-            <p class="view__tag">Signals</p>
-            <h3 id="v-signals" class="view__title">The page's signals, live.</h3>
-            <p>
-              The whole signal tree as Datastar holds it, updated as patches arrive, with a history of every change: which event made it,
-              and the value before and after.
-            </p>
-            <ul class="ticks">
-              <li>Change tables on every <code>patch-signals</code> event.</li>
-              <li><b>Show in Signals</b> jumps from an event to the signals it touched.</li>
-            </ul>
-          </div>
-          <trace-signals class="view__demo"></trace-signals>
-        </article>
-
-        <article class="wrap view" aria-labelledby="v-timeline">
-          <div class="view__text">
-            <p class="view__tag">Timeline</p>
-            <h3 id="v-timeline" class="view__title">All requests on one clock.</h3>
-            <p>
-              A waterfall of every request on a shared time axis, with a marker per event, the pauses between them and the gap before a
-              retry. Click a marker to open the event.
-            </p>
-          </div>
-          <trace-waterfall class="view__demo"></trace-waterfall>
-        </article>
-      </section>
-
-      <section class="sec" id="warnings" aria-labelledby="warnings-title">
-        <div class="wrap sec__intro">
-          <p class="eyebrow eyebrow--amber">Warnings</p>
-          <h2 id="warnings-title" class="sec__title">The mistakes Datastar <span class="amber">only logs.</span></h2>
-          <p class="sec__lead">
-            Datastar skips a bad patch and moves on. SSE Trace marks the request, says what went wrong and how to fix it. The demo above
-            sends one on purpose.
-          </p>
-        </div>
-        <ul class="wrap warns" role="list">
-          <li class="warn"><code>signals {hits: oops(</code><b>Invalid JSON in signals</b><span>Datastar cannot parse it, so no signal changes.</span></li>
-          <li class="warn"><code>mode innner</code><b>Unknown mode</b><span>Datastar rejects the patch. The hint lists the eight modes.</span></li>
-          <li class="warn"><code>elements &lt;p&gt;x&lt;/p&gt;</code><b>A patch without an id or a selector</b><span>Datastar has nowhere to put it.</span></li>
-          <li class="warn" data-live-warning><code>selector #toast-stack</code><b>Targets that do not exist</b><span data-live-text>No element in the page matches the selector.</span></li>
-          <li class="warn"><code>datastar-merge-fragments</code><b>Event names from before 1.0</b><span>Datastar 1.0 does not know them.</span></li>
-          <li class="warn"><code>500 · text/plain</code><b>HTTP errors and unexpected content types</b><span>Marked on the request, with a hint on how to fix it.</span></li>
-          <li class="warn"><code>↑ 1.2 MB</code><b>Signals that are too large</b><span>Every request sends them. Prefix local ones with an underscore.</span></li>
-        </ul>
       </section>
 
       <section class="sec" id="install" aria-labelledby="install-title">
@@ -172,8 +119,10 @@
           <div class="install__lead">
             <p class="eyebrow">Install</p>
             <h2 id="install-title" class="sec__title">Four steps. No store, no build.</h2>
-            <p class="sec__lead">There are no dependencies and no build step, so you can also clone the repository and load that folder directly.</p>
-            <a class="lt-button cta" href="https://github.com/MarkusAugust/sse-trace/releases/latest/download/sse-trace.zip">Download v{{version}}</a>
+            <p class="sec__lead">
+              Works in Chrome, Edge, Brave and other Chromium browsers, version 111 or newer. There are no dependencies, so you can also clone
+              the repository and load that folder directly.
+            </p>
           </div>
           <ol class="steps">
             <li><b>Download the zip</b> and unpack it somewhere it can stay. Chrome loads the extension from that folder.</li>
@@ -182,28 +131,15 @@
             <li><b>Reload the page</b> you want to look at and open DevTools. The panel is called SSE Trace.</li>
           </ol>
         </div>
-        <p class="wrap install__note">
-          To update, replace the contents of the folder, click the reload icon on the extension and reload the page. Works in Chrome, Edge,
-          Brave and other Chromium browsers, version 111 or newer.
-        </p>
       </section>
 
       <section class="sec" id="faq" aria-labelledby="faq-title">
         <div class="wrap faq">
-          <div>
+          <div class="faq__lead">
             <p class="eyebrow">Questions</p>
             <h2 id="faq-title" class="sec__title">Before you load it.</h2>
           </div>
           <div class="faq__list">
-            <details class="lt-accordion" data-variant="ghost">
-              <summary>Why is Chrome's EventStream tab empty?</summary>
-              <div class="lt-accordion__content">
-                <p>
-                  Chrome fills that tab for <code>EventSource</code>. Datastar reads its streams with <code>fetch</code>, so the Network panel sees
-                  one long response and no events. SSE Trace wraps <code>fetch</code> in the page and reads the stream as Datastar does.
-                </p>
-              </div>
-            </details>
             <details class="lt-accordion" data-variant="ghost">
               <summary>Does my traffic leave the browser?</summary>
               <div class="lt-accordion__content">
@@ -226,15 +162,6 @@
                 <p>It relies on how Datastar 1.0.5 behaves. A later version can change details such as the retry rules.</p>
               </div>
             </details>
-            <details class="lt-accordion" data-variant="ghost">
-              <summary>Why are the sizes a little off?</summary>
-              <div class="lt-accordion__content">
-                <p>
-                  Sizes are uncompressed. Response bodies over 200,000 characters are truncated, and CRLF line endings are normalised, so sizes
-                  are slightly low for CRLF streams.
-                </p>
-              </div>
-            </details>
           </div>
         </div>
       </section>
@@ -247,7 +174,6 @@
           MIT © August Søberg-Klyver. Built with <a class="lt-link" href="https://lo-tek.sobernetics.no/">LO-TEK</a> and
           <a class="lt-link" href="https://data-star.dev/reference/rocket">Datastar Rocket</a>.
         </p>
-        <p><a class="lt-link" href="https://github.com/MarkusAugust/sse-trace">github.com/MarkusAugust/sse-trace</a></p>
       </div>
     </footer>
   </body>

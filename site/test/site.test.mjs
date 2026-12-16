@@ -1,6 +1,6 @@
-// The website in a headless browser: the recording plays into the demo app through the real Datastar, the warning
-// the demo sends is caught, reduced motion gives a still frame that can be stepped through, and a phone gets no
-// sideways scrolling. Run `bun run build` first; the test serves dist/.
+// The website in a headless browser. The demo runs the extension's real panel, so these check that the pieces meet:
+// the recorded streams reach Datastar through the extension's inject.js, Datastar patches the demo app, and the panel
+// in its iframe shows the requests with their warnings and retries. Run `bun run build` first; the test serves dist/.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { serveDist, startHeadless, until } from '../scripts/browser.mjs';
@@ -17,40 +17,42 @@ async function open(options) {
   return browser;
 }
 
-test('the stream plays into the demo app without errors', async () => {
+const panelText = 'document.querySelector(".frame__iframe")?.contentDocument?.body.innerText ?? ""';
+
+test('the deploy runs once and the real panel shows it, warning included', async () => {
   const { page, errors, close } = await open();
   try {
-    await until('the first events in the panel', () => page.eval('document.querySelectorAll(".tr-ev").length > 0'));
-    await until('Datastar to patch the log', () => page.eval('document.querySelectorAll("#log li").length >= 3'));
     await until('the deploy to go live', () => page.eval('document.getElementById("status").textContent === "live"'), 15_000);
+    assert.equal(await page.eval('document.querySelectorAll("#log li").length'), 5, 'Datastar patched the log');
     assert.equal(await page.eval('document.querySelector(".demo progress").value'), 1, 'patch-signals reached the progress bar');
-    assert.equal(await page.eval('document.querySelector("[data-live-warning]").hasAttribute("data-caught")'), true, 'the missing target is flagged');
-    await until('the retried metrics stream', () => page.eval('document.querySelector("#metrics dd").textContent.includes("ms")'), 15_000);
+    await until('the request in the panel', async () => (await page.eval(panelText)).includes('/demo/deploy'));
+    await until('the warning in the panel', async () => (await page.eval(panelText)).includes('Selector #toast-stack matched nothing'));
+    const body = await page.eval('JSON.stringify(window.__sseTrace.signals().deploy)');
+    assert.equal(body, '{"stage":"live","progress":1,"rps":0}', 'the app’s signals are the page’s own, not scoped by Rocket');
     assert.deepEqual(errors, []);
   } finally {
     await close();
   }
 });
 
-test('with reduced motion the panel holds a still frame that can be stepped', async () => {
-  const { page, errors, close } = await open({ reducedMotion: true });
+test('a dropped connection is retried by Datastar and shown as such', async () => {
+  const { page, errors, close } = await open();
   try {
-    await until('the still frame', () => page.eval('document.querySelectorAll(".tr-ev").length > 0'));
-    const still = await page.eval('Number(document.querySelector("trace-replay").getAttribute("still"))');
-    assert.equal(await page.eval('document.querySelector(".tr-foot b:nth-of-type(1)") && document.querySelectorAll(".tr-foot b")[1].textContent'), String(still));
-    assert.equal(await page.eval('document.querySelector(".tr").hasAttribute("data-playing")'), false, 'nothing plays by itself');
-    await page.eval('[...document.querySelectorAll(".tr-btn")].find((b) => b.textContent === "Step").click(), true');
-    await until('one more event', () => page.eval(`document.querySelectorAll(".tr-foot b")[1].textContent === "${still + 1}"`));
+    await until('the deploy to go live', () => page.eval('document.getElementById("status").textContent === "live"'), 15_000);
+    await page.eval('[...document.querySelectorAll(".demo__buttons button")].find((b) => b.textContent === "Load metrics").click(), true');
+    await until('the metrics in the app', () => page.eval('document.querySelector("#metrics dd").textContent.includes("ms")'), 10_000);
+    await until('the metrics request in the panel', async () => (await page.eval(panelText)).includes('/demo/metrics'));
     assert.deepEqual(errors, []);
   } finally {
     await close();
   }
 });
 
-test('a phone gets no sideways scrolling', async () => {
+test('a phone gets the screenshot instead of the live panel, and no sideways scrolling', async () => {
   const { page, errors, close } = await open({ width: 390, height: 844, mobile: true });
   try {
-    await until('the first events in the panel', () => page.eval('document.querySelectorAll(".tr-ev").length > 0'));
+    await until('the screenshot', () => page.eval('document.querySelector(".frame__still img").currentSrc.endsWith("/demo.png")'));
+    assert.equal(await page.eval('document.querySelector(".frame__iframe")'), null, 'no panel is loaded');
     assert.equal(await page.eval('document.documentElement.scrollWidth'), 390);
     assert.deepEqual(errors, []);
   } finally {

@@ -47,7 +47,7 @@ export async function until(what, fn, timeout = 10_000) {
 }
 
 /** Serves dist/ on a free port. */
-export async function serveDist() {
+export async function serveDist({ port = 0 } = {}) {
   const dist = fileURLToPath(new URL('../dist/', import.meta.url));
   const server = createServer(async (req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -60,8 +60,8 @@ export async function serveDist() {
       res.writeHead(404).end();
     }
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
+  await new Promise((resolve, reject) => server.once('error', reject).listen(port, port ? 'localhost' : '127.0.0.1', resolve));
+  return { url: `http://${port ? 'localhost' : '127.0.0.1'}:${server.address().port}/`, close: () => server.close() };
 }
 
 function connect(url) {

@@ -52,6 +52,7 @@ const BAD_EVENTS = [
 // The demo the website plays back (site/scripts/record.mjs): a deploy that streams its progress, with one patch whose
 // target does not exist, and a metrics stream whose first attempt is dropped so that Datastar retries it.
 const DEPLOY = [
+  [{ deploy: { stage: 'queued', progress: 0 } }, ['outer', null, '<ol id="log" class="demo__log"></ol><div id="toasts" class="demo__toasts"></div>']],
   [{ deploy: { stage: 'build', progress: 0.08 } }, ['outer', null, '<span id="status" class="lt-badge" data-color="warning">building</span>']],
   [null, ['append', '#log', '<li><b>build</b> bundling 14 modules</li>']],
   [{ deploy: { progress: 0.27 } }, ['append', '#log', '<li><b>build</b> 48.2 kB → 13.9 kB gzip</li>']],

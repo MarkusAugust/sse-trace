@@ -5,8 +5,8 @@
   base = "site"
   command = "bun install && bun run build"
   publish = "dist"
-  # Build only when the site, the version in the manifest or the demo it plays back has changed.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../manifest.json ../test/app.mjs"
+  # Build only when the site, the panel it runs, the version or the demo it plays back has changed.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../manifest.json ../test/app.mjs ../panel.html ../panel.css ../panel.js ../inject.js ../features"
 
 # site/bun.lock is written by Bun 1.4, and an older Bun would resolve a different tree.
 [build.environment]
