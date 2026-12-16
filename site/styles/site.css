@@ -540,6 +540,24 @@ code {
   color: var(--hud-muted);
 }
 
+/* The Søbernetics mark, as on the other Søbernetics sites: small, the page's quiet text colour, and Søbernetics' own
+   red for its accent rather than this page's cyan, because a mark that changes hue per project is not a mark. */
+.sobernetics {
+  --sobernetics-accent: #f44851;
+  display: inline-block;
+  margin-left: auto;
+  color: var(--hud-muted);
+}
+.sobernetics:hover,
+.sobernetics:focus-visible {
+  color: #effdff;
+}
+.sobernetics svg {
+  display: block;
+  height: 18px;
+  width: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -565,6 +583,9 @@ code {
   }
   .frame__still {
     display: block;
+  }
+  .sobernetics {
+    margin-left: 0;
   }
 }
 @media (max-width: 480px) {

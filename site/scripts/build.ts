@@ -43,7 +43,9 @@ if (missing.length) {
 }
 
 const { version } = JSON.parse(await read(join(root, "..", "manifest.json")))
-const html = (await read(join(root, "index.html"))).replaceAll("{{version}}", version)
+/* The Søbernetics mark, inline so it can take the theme's colours, as on the other Søbernetics sites. */
+const sobernetics = (await read(join(root, "assets", "sobernetics.svg"))).trim()
+const html = (await read(join(root, "index.html"))).replaceAll("{{version}}", version).replaceAll("{{sobernetics}}", sobernetics)
 if (html.includes("{{")) throw new Error("index.html has a placeholder the build does not fill.")
 
 await rm(dist, { recursive: true, force: true })
