@@ -19,14 +19,14 @@ async function open(options) {
 
 const panelText = 'document.querySelector(".frame__iframe")?.contentDocument?.body.innerText ?? ""';
 
-test('the deploy runs once and the real panel shows it, warning included', async () => {
+test('the deploy runs once, cleanly, and the real panel shows it', async () => {
   const { page, errors, close } = await open();
   try {
     await until('the deploy to go live', () => page.eval('document.getElementById("status").textContent === "live"'), 15_000);
     assert.equal(await page.eval('document.querySelectorAll("#log li").length'), 5, 'Datastar patched the log');
     assert.equal(await page.eval('document.querySelector(".demo progress").value'), 1, 'patch-signals reached the progress bar');
     await until('the request in the panel', async () => (await page.eval(panelText)).includes('/demo/deploy'));
-    await until('the warning in the panel', async () => (await page.eval(panelText)).includes('Selector #toast-stack matched nothing'));
+    assert.equal((await page.eval(panelText)).includes('WARNINGS ('), false, 'the first thing anyone sees has no warnings');
     const body = await page.eval('JSON.stringify(window.__sseTrace.signals().deploy)');
     assert.equal(body, '{"stage":"live","progress":1,"rps":0}', 'the app’s signals are the page’s own, not scoped by Rocket');
     assert.deepEqual(errors, []);
@@ -45,6 +45,21 @@ test('a dropped connection is retried by Datastar and shown as such', async () =
     // The dropped connection is a real network error now, and the browser logs it. Nothing else may be.
     assert.deepEqual(errors.filter((e) => !/ERR_FAILED .*\/demo\/metrics/.test(e)), []);
     assert.equal(errors.length, 1, 'exactly one dropped connection');
+  } finally {
+    await close();
+  }
+});
+
+test('the bad stream gets its warnings in the panel', async () => {
+  const { page, close } = await open();
+  try {
+    await until('the deploy to go live', () => page.eval('document.getElementById("status").textContent === "live"'), 15_000);
+    await page.eval('[...document.querySelectorAll(".demo__buttons button")].find((b) => b.textContent === "Send a bad stream").click(), true');
+    await until('the bad request with its warnings', async () => {
+      const text = await page.eval(panelText);
+      return text.includes('/demo/bad') && text.includes('WARNINGS (');
+    });
+    // Datastar logs these mistakes in the console, as it would in any app. That is the point of the button.
   } finally {
     await close();
   }

@@ -49,8 +49,8 @@ const BAD_EVENTS = [
   'event: datastar-patch-signals\ndata: signals {hits: oops(',
 ];
 
-// The demo the website plays back (site/scripts/record.mjs): a deploy that streams its progress, with one patch whose
-// target does not exist, and a metrics stream whose first attempt is dropped so that Datastar retries it.
+// The demo the website plays back (site/scripts/record.mjs): a deploy that streams its progress, and a metrics stream
+// whose first attempt is dropped so that Datastar retries it. The mistakes are in /bad.
 const DEPLOY = [
   [{ deploy: { stage: 'queued', progress: 0 } }, ['outer', null, '<ol id="log" class="demo__log"></ol><div id="toasts" class="demo__toasts"></div>']],
   [{ deploy: { stage: 'build', progress: 0.08 } }, ['outer', null, '<span id="status" class="lt-badge" data-color="warning">building</span>']],
@@ -58,7 +58,7 @@ const DEPLOY = [
   [{ deploy: { progress: 0.27 } }, ['append', '#log', '<li><b>build</b> 48.2 kB → 13.9 kB gzip</li>']],
   [{ deploy: { stage: 'test', progress: 0.41 } }, ['outer', null, '<span id="status" class="lt-badge" data-color="warning">testing</span>']],
   [null, ['append', '#log', '<li><b>test</b> 212 passed</li>']],
-  [null, ['append', '#toast-stack', '<div class="toast">Tests green</div>']],
+  [null, ['append', '#toasts', '<div class="toast">Tests green</div>']],
   [{ deploy: { stage: 'ship', progress: 0.66 } }, ['outer', null, '<span id="status" class="lt-badge" data-color="warning">shipping</span>']],
   [null, ['append', '#log', '<li><b>ship</b> eu-north · us-east · ap-south</li>']],
   [{ deploy: { progress: 0.88 } }, ['append', '#log', '<li><b>ship</b> edge cache warmed</li>']],
