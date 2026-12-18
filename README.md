@@ -5,6 +5,9 @@ DevTools for [Datastar](https://data-star.dev) SSE streams.
 Chrome's own EventStream tab can stay empty for streams read with `fetch`, which is how Datastar reads them. SSE Trace
 adds a DevTools panel that shows those streams event by event, with the Datastar fields parsed.
 
+Try it in the browser at [sse-trace.sobernetics.no](https://sse-trace.sobernetics.no), where the demo runs the real
+panel.
+
 This is an independent project. It is not made or endorsed by the Datastar team, and it is not part of Datastar Pro.
 
 ## Install
